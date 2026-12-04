@@ -1,34 +1,35 @@
-"""Copy the front page this repository holds into the grader's output folder.
+"""Copy the committed front page into the folder the grader gives us.
 
-The image is drawn once by render.py and committed as entry.png.  The grader
-runs this file twice in a sandbox with no network; both runs must write the same
-bytes, so the copy is byte-for-byte and nothing else is added.
+The page itself is drawn once by render.py and stored beside this file as
+entry.png, so the graded run is just a byte-for-byte copy: the grader executes
+this program twice in a sandbox with no network and compares the two outputs.
 """
 import os
 import shutil
 import sys
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-SOURCE = os.path.join(HERE, "entry.png")
+ROOT = os.path.dirname(os.path.abspath(__file__))
+ARTIFACT = os.path.join(ROOT, "entry.png")
 
 
-def output_dir():
-    """The grader's writable folder, with a local fallback for a bare run."""
-    target = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+def writable_folder():
+    """Return the grader's output folder, or a temp folder for a bare run."""
+    chosen = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
     try:
-        os.makedirs(target, exist_ok=True)
+        os.makedirs(chosen, exist_ok=True)
     except OSError:
-        target = "/tmp"
-    return target
+        return "/tmp"
+    return chosen
 
 
 def main():
-    if not os.path.isfile(SOURCE):
-        print("missing entry.png beside main.py", file=sys.stderr)
+    if not os.path.isfile(ARTIFACT):
+        print("entry.png is missing beside main.py", file=sys.stderr)
         return 1
-    destination = os.path.join(output_dir(), "entry.png")
-    shutil.copyfile(SOURCE, destination)
-    print("wrote", destination, os.path.getsize(destination), "bytes")
+    target = os.path.join(writable_folder(), "entry.png")
+    shutil.copyfile(ARTIFACT, target)
+    size = os.path.getsize(target)
+    print("copied entry.png to", target, "at", size, "bytes")
     return 0
 
 
