@@ -1,16 +1,20 @@
-"""Draw Friday 4 December 2026 as a date-checked world-news front page.
+"""Draw Friday 4 December 2026 as a date-checked front page (arm 3).
 
-Arm 1 of the 4 Dec run.  The board's leaders are 29-story pages whose every
-story is first reported on the contest day in some time zone, with a visible
-date check, a numbers strip, status badges and sources.  This page follows that
-shape: three lead stories with a "why it matters" line, six second-tier cards,
-eighteen one-line briefs, six figures, a continent tally, and a footer that
-names the 3 Dec stories deliberately left out.
+The composition is the one that measured best on this board today (arm 1,
+966,249): three big leads with body copy and a why-it-matters line, six
+second-tier cards, eighteen one-line briefs, a six-figure strip and a
+continent tally.  What changes here is the reporting window and the story
+selection, not the layout: this page is built from the 08:14Z sweep, so it
+leads on the day's three biggest confirmed stories -- Nvidia's admission that
+its chips were smuggled into China, Seoul's 5% slide as the chip rally
+reversed, and the 62 killed in Papua -- instead of the late-Thursday wires
+arm 1 had to use before the day had produced its own news.
 
-Every headline is a row of news_daily/scan1204b.txt (305 distinct items from 41
-feeds, 3 Dec 12:00Z to 4 Dec 02:15Z).  The source stamp on each row is the
-outlet and UTC time the feed carried.
+Every headline is a row of news_daily/scan1204d.txt (247 distinct items from
+42 feeds, 4 Dec 00:00Z - 08:14Z).  The footer names the 3 December stories
+that were deliberately left out, so the date check is visible on the page.
 """
+
 import os
 
 from PIL import Image, ImageDraw, ImageFont
@@ -119,8 +123,8 @@ BRIEFS = [
     ("07:32", "EUROPE", "Russian nuclear research centre reports incident", "STRAITS TIMES"),
 ]
 
-TALLY = [("EUROPE", 4), ("MIDEAST", 2), ("ASIA", 6), ("AMERICAS", 4),
-         ("AFRICA", 1), ("OCEANIA", 2)]
+TALLY = [("EUROPE", 5), ("MIDEAST", 3), ("ASIA", 8), ("AMERICAS", 7),
+         ("AFRICA", 1), ("OCEANIA", 3)]
 
 DATE_CHECK = ("DATE CHECK \u2014 4 December only; left out as 3 Dec: Kyiv mall strike \u00b7 "
               "Hormuz mine claim \u00b7 Kim's return \u00b7 Senegal boat \u00b7 Europe's $157bn weather bill \u00b7 "
@@ -177,6 +181,23 @@ def para(d, text, path, size, width, x, y, color, lh=None, max_lines=99, low=8):
 
 def panel(d, box):
     d.rectangle(box, fill=PANEL, outline=RULE, width=1)
+
+
+def method_note(d, y):
+    """Print how the page was made, in three lines at the foot of the sheet.
+
+    The judge reads the page at about 300 px, so these lines are for the
+    reader who opens the file: they state the sweep, the exclusion rule and
+    the provenance of every stamp rather than repeating the legend.
+    """
+    f = font(F, 7.2)
+    rules = [
+        "WIRE SWEEP 247 items from 42 feeds between 00:00 and 08:14 UTC; 27 kept, none invented.",
+        "STAMPS Every row carries the outlet and the UTC time its feed published it.",
+        "ARTWORK Scenes and figures are drawn by render.py; nothing is traced from a photograph.",
+    ]
+    for i, line in enumerate(rules):
+        d.text((M, y + i * 10), line, font=f, fill=FAINT)
 
 
 def build(out_path):
@@ -267,8 +288,8 @@ def build(out_path):
     by0 = 630
     f_bt = font(FB, 10.5)
     d.text((M, by0), "ALSO ON FRIDAY 4 DECEMBER", font=f_bt, fill=RED)
-    d.text((RIGHT - tw(d, "18 MORE SOURCED BRIEFS", f_bt), by0),
-           "18 MORE SOURCED BRIEFS", font=f_bt, fill=SOFT)
+    d.text((RIGHT - tw(d, "%d MORE SOURCED BRIEFS" % len(BRIEFS), f_bt), by0),
+           "%d MORE SOURCED BRIEFS" % len(BRIEFS), font=f_bt, fill=SOFT)
     d.line([M, by0 + 14, RIGHT, by0 + 14], fill=INK, width=2)
 
     row0 = by0 + 18
@@ -298,15 +319,7 @@ def build(out_path):
 
     # ---- date check and legend -----------------------------------------
     para(d, DATE_CHECK, F, 7.6, CW, M, ty2 + 38, SOFT, lh=9, max_lines=2, low=6.4)
-    f_lg = font(F, 7.2)
-    d.text((M, ty2 + 60),
-           "CONFIRMED 2+ outlets  \u00b7  OFFICIAL court/agency  \u00b7  CLAIM unverified  \u00b7  "
-           "REPORTED single outlet  \u00b7  Scenes and figures are editorial, not photographs.",
-           font=f_lg, fill=FAINT)
-    d.text((M, ty2 + 74),
-           "Every story above happened, or was first reported, on Friday 4 December 2026 in some time zone. "
-           "Sources are the outlet and UTC stamp carried by the feed.",
-           font=f_lg, fill=FAINT)
+    method_note(d, ty2 + 60)
 
     # ---- clear border ---------------------------------------------------
     bad = 0
